@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="10" xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="application.AppointmentsController"
+      stylesheets="@styles.css">
+
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <Label text="Διαχείριση Ραντεβού" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+
+    <TableView fx:id="appointmentsTable" prefHeight="300">
+        <columns>
+            <TableColumn text="ID" fx:id="colId" prefWidth="50"/>
+            <TableColumn text="Ημερομηνία" fx:id="colDate" prefWidth="100"/>
+            <TableColumn text="Ώρα" fx:id="colTime" prefWidth="80"/>
+            <TableColumn text="Ασθενής" fx:id="colPatient" prefWidth="200"/>
+            <TableColumn text="Ιατρός" fx:id="colDoctor" prefWidth="200"/>
+        </columns>
+    </TableView>
+
+    <Label text="Προγραμματισμός Νέου Ραντεβού" style="-fx-font-weight: bold;"/>
+    <GridPane hgap="10" vgap="10">
+        <Label text="Ημερομηνία:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <DatePicker fx:id="appointmentDatePicker" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+        <Label text="Ώρα:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <ComboBox fx:id="hourCombo" promptText="Επίλεξε ώρα" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+        <Label text="Ιατρός:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <ComboBox fx:id="doctorCombo" promptText="Επίλεξε ιατρό" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+        <Label text="Ασθενής:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <ComboBox fx:id="patientCombo" promptText="Επίλεξε ασθενή" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+        <Button text="Προγραμματισμός" onAction="#addAppointment" styleClass="button-primary" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <Button text="Ακύρωση Ραντεβού" onAction="#cancelAppointment" styleClass="button-danger" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+        <Button text="Αποστολή Reminder" onAction="#sendReminder" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+    </GridPane>
+
+    <Label fx:id="appointmentStatusLabel" style="-fx-text-fill: red;"/>
+
+    <HBox alignment="BOTTOM_RIGHT" spacing="10">
+        <Button text="Κλείσιμο Ραντεβού" onAction="#closeAppointment" styleClass="button-primary"/>
+    </HBox>
+</VBox>

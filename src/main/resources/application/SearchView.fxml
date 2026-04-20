@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="10" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="application.SearchController">
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+    <Label text="Αναζήτηση Ασθενούς" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+    <GridPane hgap="10" vgap="10">
+        <Label text="ΑΜΚΑ:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="amkaField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="Τηλέφωνο:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="phoneField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Button text="Αναζήτηση" onAction="#searchPatient" styleClass="button-primary" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="2"/>
+    </GridPane>
+    <Label text="Αποτελέσματα:" style="-fx-font-weight: bold;"/>
+    <TextArea fx:id="resultArea" prefHeight="300" editable="false"/>
+</VBox>
