@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class AppointmentsController {
+
     @FXML private TableView<Appointment> appointmentsTable;
     @FXML private TableColumn<Appointment, Integer> colId;
     @FXML private TableColumn<Appointment, LocalDate> colDate;
@@ -32,10 +33,11 @@ public class AppointmentsController {
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colDate.setCellValueFactory(new PropertyValueFactory<>("date"));
         colTime.setCellValueFactory(new PropertyValueFactory<>("time"));
-        colPatient.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getPatient().getFirstName() + " " + c.getValue().getPatient().getLastName()));
-        colDoctor.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getDoctor().getName()));
+        colPatient.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
+                c.getValue().getPatient().getFirstName() + " " + c.getValue().getPatient().getLastName()));
+        colDoctor.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
+                c.getValue().getDoctor().getName()));
 
-        // Ωρες 08:00 - 20:00
         ObservableList<String> hours = FXCollections.observableArrayList();
         for (int h = 8; h <= 20; h++) hours.add(String.format("%02d:00", h));
         hourCombo.setItems(hours);
@@ -63,19 +65,24 @@ public class AppointmentsController {
         Doctor doc = doctorCombo.getValue();
         if (date == null || doc == null) return;
         hourCombo.setCellFactory(lv -> new ListCell<>() {
-            @Override protected void updateItem(String item, boolean empty) {
+            @Override
+            protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
-                if (empty || item == null) { setText(null); setDisable(false); }
-                else {
+                if (empty || item == null) {
+                    setText(null);
+                    setDisable(false);
+                } else {
                     setText(item);
-                    boolean taken = !DataStorage.isTimeSlotAvailable(doc, date, LocalTime.parse(item));
+                    LocalTime time = LocalTime.parse(item);
+                    boolean taken = !DataStorage.isTimeSlotAvailable(doc, date, time);
                     setDisable(taken);
                     setStyle(taken ? "-fx-opacity: 0.5; -fx-text-fill: gray;" : "");
                 }
             }
         });
         hourCombo.setButtonCell(new ListCell<>() {
-            @Override protected void updateItem(String item, boolean empty) {
+            @Override
+            protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) setText(null);
                 else setText(item);
@@ -83,7 +90,8 @@ public class AppointmentsController {
         });
     }
 
-    @FXML private void addAppointment() {
+    @FXML
+    private void addAppointment() {
         LocalDate date = appointmentDatePicker.getValue();
         String hour = hourCombo.getValue();
         Doctor doc = doctorCombo.getValue();
@@ -101,42 +109,67 @@ public class AppointmentsController {
         Appointment a = new Appointment(newId, date, time, pat, doc);
         DataStorage.addAppointment(a);
         refreshTable();
+        refreshComboBoxes();
         hourCombo.getSelectionModel().clearSelection();
         appointmentStatusLabel.setText("Ραντεβού προγραμματίστηκε!");
         showAlert("Επιτυχία", "Το ραντεβού προγραμματίστηκε.");
     }
 
-    @FXML private void cancelAppointment() {
+    @FXML
+    private void cancelAppointment() {
         Appointment selected = appointmentsTable.getSelectionModel().getSelectedItem();
-        if (selected == null) { showAlert("Σφάλμα", "Επίλεξε ραντεβού"); return; }
+        if (selected == null) {
+            showAlert("Σφάλμα", "Επίλεξε ραντεβού");
+            return;
+        }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Ακύρωση ραντεβού;", ButtonType.YES, ButtonType.NO);
         if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
             DataStorage.deleteAppointment(selected.getId());
+            DataStorage.renumberAppointments();
             refreshTable();
-            showAlert("Ακύρωση", "Το ραντεβού ακυρώθηκε.");
+            showAlert("Ακύρωση", "Το ραντεβού ακυρώθηκε και τα IDs αναριθμήθηκαν.");
         }
     }
 
-    @FXML private void closeAppointment() {
+    @FXML
+    private void closeAppointment() {
         Appointment selected = appointmentsTable.getSelectionModel().getSelectedItem();
-        if (selected == null) { showAlert("Σφάλμα", "Επίλεξε ραντεβού"); return; }
-        String note = "Ραντεβού με γιατρό " + selected.getDoctor().getName() + " στις " + selected.getDate() + " " + selected.getTime() + " ολοκληρώθηκε.";
+        if (selected == null) {
+            showAlert("Σφάλμα", "Επίλεξε ραντεβού για κλείσιμο");
+            return;
+        }
+
+        String note = "Ραντεβού με γιατρό " + selected.getDoctor().getName() +
+                " στις " + selected.getDate() + " " + selected.getTime() +
+                " ολοκληρώθηκε.";
         DataStorage.addToPatientHistory(selected.getPatient().getId(), note);
+
         DataStorage.deleteAppointment(selected.getId());
+        DataStorage.renumberAppointments();
+
         refreshTable();
-        showAlert("Κλείσιμο", "Το ραντεβού ολοκληρώθηκε και προστέθηκε στο ιστορικό.");
+        refreshComboBoxes();
+
+        showAlert("Κλείσιμο", "Το ραντεβού ολοκληρώθηκε, προστέθηκε στο ιστορικό και τα IDs αναριθμήθηκαν.");
     }
 
-    @FXML private void sendReminder() {
+    @FXML
+    private void sendReminder() {
         Appointment selected = appointmentsTable.getSelectionModel().getSelectedItem();
-        if (selected == null) { showAlert("Σφάλμα", "Επίλεξε ραντεβού"); return; }
-        String msg = "Υπενθύμιση: Ραντεβού " + selected.getDate() + " " + selected.getTime() + " με γιατρό " + selected.getDoctor().getName();
+        if (selected == null) {
+            showAlert("Σφάλμα", "Επίλεξε ραντεβού");
+            return;
+        }
+        String msg = "Υπενθύμιση: Ραντεβού " + selected.getDate() + " " + selected.getTime() +
+                " με γιατρό " + selected.getDoctor().getName();
         System.out.println("Αποστολή σε: " + selected.getPatient().getPhone() + " - " + msg);
         showAlert("Reminder", "Στάλθηκε υπενθύμιση.");
     }
 
     private void showAlert(String title, String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(title); alert.setContentText(msg); alert.showAndWait();
+        alert.setTitle(title);
+        alert.setContentText(msg);
+        alert.showAndWait();
     }
 }

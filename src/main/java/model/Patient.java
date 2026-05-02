@@ -32,13 +32,21 @@ public class Patient {
     public void setHistory(String history) { this.history = history; }
 
     public String toStringForFile() {
-        return id + "," + firstName + "," + lastName + "," + amka + "," + phone + "," + (history == null ? "" : history);
+        // Αντικατάσταση κόμματων και αλλαγή γραμμής μέσα στο history για να μην σπάει η CSV
+        String cleanHistory = history == null ? "" : history.replace(",", ";").replace("\n", " | ");
+        return id + "," + firstName + "," + lastName + "," + amka + "," + phone + "," + cleanHistory;
     }
 
     public static Patient fromString(String line) {
-        String[] parts = line.split(",");
-        Patient p = new Patient(Integer.parseInt(parts[0]), parts[1], parts[2], parts[3], parts[4]);
-        if (parts.length > 5) p.setHistory(parts[5]);
+        String[] parts = line.split(",", 6); // max 6 τμήματα
+        int id = Integer.parseInt(parts[0]);
+        String firstName = parts[1];
+        String lastName = parts[2];
+        String amka = parts[3];
+        String phone = parts[4];
+        String history = parts.length > 5 ? parts[5].replace(";", ",").replace(" | ", "\n") : "";
+        Patient p = new Patient(id, firstName, lastName, amka, phone);
+        p.setHistory(history);
         return p;
     }
 
